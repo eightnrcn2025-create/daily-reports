@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>部门日报系统 · 组长设置</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="container" style="max-width: 880px; padding-top: 30px;">
+    <h1 style="margin: 0 0 6px;">🛠️ 组长设置面板</h1>
+    <p style="color: var(--text-muted); margin: 0 0 24px;">
+      在这里管理你的组员账号。所有操作都在你的浏览器本地完成，最后生成一个 <code>users.json</code> 让你贴回 GitHub。
+    </p>
+
+    <div id="alert"></div>
+
+    <!-- 第 1 步：仓库设置 -->
+    <div class="card">
+      <div class="card-title">第 1 步：仓库配置</div>
+      <div class="row-2">
+        <div class="form-row">
+          <label>仓库地址（owner/repo）</label>
+          <input class="input" id="repoInput" placeholder="username/daily-reports" />
+        </div>
+        <div class="form-row">
+          <label>Bot Token（机器人，只能写 Issues）<a href="#" id="showBotGuide" style="float:right;font-weight:500">如何创建？</a></label>
+          <input class="input" type="password" id="botPatInput" placeholder="github_pat_..." />
+        </div>
+      </div>
+      <div class="alert alert-info" style="margin:0;">
+        💡 Bot Token 会被加密存进 users.json，每个组员用各自的密码解开。它只能写 Issues —— 即使组员从浏览器挖出来，也<b>不能改动你的 users.json</b>，无法添加自己为组长。
+      </div>
+    </div>
+
+    <!-- 第 2 步：添加组员 -->
+    <div class="card">
+      <div class="card-title">
+        第 2 步：组员列表
+        <button class="btn btn-sm" id="loadExisting">从 GitHub 拉取已有的 users.json</button>
+      </div>
+
+      <div id="memberList"></div>
+
+      <div style="border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 14px;">
+        <h4 style="margin: 0 0 10px;">➕ 添加新组员</h4>
+        <div class="row-2">
+          <div class="form-row">
+            <label>账号（英文，用于登录）</label>
+            <input class="input" id="newUsername" placeholder="alice" />
+          </div>
+          <div class="form-row">
+            <label>姓名（显示用）</label>
+            <input class="input" id="newDisplayName" placeholder="爱丽丝" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="form-row">
+            <label>初始密码（≥ 6 位）</label>
+            <input class="input" id="newPassword" placeholder="发给该组员的初始密码" />
+          </div>
+          <div class="form-row">
+            <label>角色</label>
+            <select class="input" id="newRole">
+              <option value="member">组员（只看自己）</option>
+              <option value="leader">组长（看所有人）</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-sm" id="addMemberBtn">添加到列表</button>
+      </div>
+    </div>
+
+    <!-- 第 3 步：生成 -->
+    <div class="card">
+      <div class="card-title">第 3 步：生成 users.json 并贴到 GitHub</div>
+      <button class="btn" id="generateBtn">生成 users.json</button>
+
+      <div id="outputBox" class="hidden" style="margin-top: 14px;">
+        <p style="margin: 0 0 8px;"><b>下一步：</b></p>
+        <ol style="line-height: 1.9; margin-top: 0;">
+          <li>点 <button class="btn btn-sm btn-secondary" id="copyBtn" style="display:inline-block;width:auto;">复制全部</button> 复制下面这段</li>
+          <li>在 GitHub 仓库网页打开 <code id="hintRepoLink">users.json</code>（若不存在，新建一个名为 <code>users.json</code> 的文件）</li>
+          <li>把内容**粘贴覆盖**整个文件 → Commit changes</li>
+          <li>等 30 秒（GitHub Pages 重新部署）→ 让组员去登录页 <code>index.html</code> 用账号密码登录</li>
+        </ol>
+        <textarea id="output" class="textarea" style="font-family: monospace; min-height: 240px; font-size: 12px;" readonly></textarea>
+      </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 30px;">
+      <a href="./index.html">← 回到登录页</a>
+    </p>
+  </div>
+
+  <!-- Bot Token 申请指南弹窗 -->
+  <div id="botGuide" class="modal hidden">
+    <div class="modal-backdrop" onclick="document.getElementById('botGuide').classList.add('hidden')"></div>
+    <div class="modal-card">
+      <h2 style="margin-top:0;">🤖 创建 Bot Token（2 分钟）</h2>
+      <ol style="line-height:1.9">
+        <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank">github.com/settings/personal-access-tokens/new</a></li>
+        <li><b>Token name</b>：填「日报系统 - Bot」</li>
+        <li><b>Expiration</b>：选「1 year」或「No expiration」</li>
+        <li><b>Repository access</b>：选「Only select repositories」 → 选你的日报仓库</li>
+        <li><b>Repository permissions</b>（展开往下拉）：
+          <ul>
+            <li><b>Issues</b>：Read and write</li>
+            <li><b>Metadata</b>：Read-only（默认）</li>
+            <li>其他都保持「No access」</li>
+          </ul>
+        </li>
+        <li>点底部绿色 <b>Generate token</b></li>
+        <li>复制以 <code>github_pat_</code> 开头的字符串，回到这里粘贴</li>
+      </ol>
+      <button class="btn btn-secondary" onclick="document.getElementById('botGuide').classList.add('hidden')">关闭</button>
+    </div>
+  </div>
+
+  <script src="./lib.js"></script>
+  <script src="./setup.js"></script>
+</body>
+</html>

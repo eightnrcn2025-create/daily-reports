@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>部门日报系统</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-title"><span class="app-title-icon">📋</span> 部门日报系统</div>
+    <nav class="nav">
+      <div class="nav-item active" data-page="submit">写日报</div>
+      <div class="nav-item" data-page="mine">我的日报</div>
+      <div class="nav-item" data-page="board">综合看板</div>
+    </nav>
+    <div class="user-info">
+      <div class="avatar" id="userAvatar"></div>
+      <span class="user-name" id="userName"></span>
+      <span class="role-badge" id="roleBadge"></span>
+      <span class="logout" id="logoutBtn">退出</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 写日报 -->
+    <section id="sub-submit">
+      <h2 class="page-title">写 / 编辑 日报</h2>
+      <div class="card">
+        <div id="submitAlert"></div>
+        <form id="reportForm">
+          <div class="row-2">
+            <div class="form-row">
+              <label>报告日期</label>
+              <input class="input" type="date" id="reportDate" required />
+            </div>
+            <div class="form-row">
+              <label>当前状态</label>
+              <input class="input" id="statusBox" type="text" readonly value="加载中..." />
+            </div>
+          </div>
+          <div class="form-row">
+            <label>今日完成工作 <span style="color:var(--danger)">*</span></label>
+            <textarea class="textarea" name="completed" rows="4" placeholder="按条列出今日完成的事项..." required></textarea>
+          </div>
+          <div class="form-row">
+            <label>明日计划 <span style="color:var(--danger)">*</span></label>
+            <textarea class="textarea" name="plan" rows="4" placeholder="明天打算完成什么？" required></textarea>
+          </div>
+          <div class="form-row">
+            <label>遇到的问题 / 需要支持</label>
+            <textarea class="textarea" name="problems" rows="3" placeholder="需要他人协助、卡住的问题（可不填）"></textarea>
+          </div>
+          <div class="filter-bar-buttons">
+            <button class="btn btn-sm" type="submit" id="saveBtn">保存日报</button>
+            <a class="btn btn-sm btn-secondary" id="viewOnGh" target="_blank" style="display:none;text-decoration:none;text-align:center;">在 GitHub 查看</a>
+          </div>
+        </form>
+      </div>
+      <div class="alert alert-info" style="margin-top:8px;">
+        💡 每个日期一份。提交后最多再编辑 <b>2 次</b>，超过后会被锁定。
+      </div>
+    </section>
+
+    <!-- 我的日报 -->
+    <section id="sub-mine" class="hidden">
+      <h2 class="page-title">我的日报</h2>
+      <div id="mineList"></div>
+    </section>
+
+    <!-- 综合看板（组长可见所有人；组员可见自己） -->
+    <section id="sub-board" class="hidden">
+      <h2 class="page-title">综合看板 <span id="boardScopeTip" style="font-size:13px;color:var(--text-muted);font-weight:normal;"></span></h2>
+      <div class="card">
+        <div class="card-title">
+          筛选条件
+          <button class="btn btn-sm btn-secondary" id="clearFilter">重置</button>
+        </div>
+        <div class="form-row" id="userFilterWrap">
+          <label>人员（点击多选；不选 = 全部）</label>
+          <div id="userChips"></div>
+        </div>
+        <div class="form-row">
+          <label>日期（点击多选；不选 = 不限）</label>
+          <div class="date-quick" id="dateQuick">
+            <span class="chip" data-quick="today">今天</span>
+            <span class="chip" data-quick="yesterday">昨天</span>
+            <span class="chip" data-quick="last7">近 7 天</span>
+            <span class="chip" data-quick="thisWeek">本周</span>
+            <span class="chip" data-quick="thisMonth">本月</span>
+            <span class="chip" data-quick="clear">清空日期</span>
+          </div>
+          <div class="row-2">
+            <div>
+              <label style="font-size:12px;">添加单个日期</label>
+              <input class="input" type="date" id="addDateInput" />
+            </div>
+            <div>
+              <label style="font-size:12px;">日期范围（可选）</label>
+              <div style="display:flex; gap:6px;">
+                <input class="input" type="date" id="dateFrom" />
+                <input class="input" type="date" id="dateTo" />
+              </div>
+            </div>
+          </div>
+          <div id="dateChips" style="margin-top:8px;"></div>
+        </div>
+        <button class="btn btn-sm" id="applyFilter">应用筛选</button>
+      </div>
+      <div id="boardSummary" style="margin: 14px 0 6px; color: var(--text-muted); font-size: 13px;"></div>
+      <div id="boardList"></div>
+    </section>
+  </main>
+
+  <script src="./lib.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

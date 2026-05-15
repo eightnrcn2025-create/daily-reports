@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>部门日报系统 · 登录</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h1 class="auth-title">📋 部门日报系统</h1>
+      <p class="auth-subtitle">请使用组长分配的账号登录</p>
+
+      <div id="alert"></div>
+
+      <div class="form-row">
+        <label>账号</label>
+        <input class="input" type="text" id="username" autocomplete="username" />
+      </div>
+      <div class="form-row">
+        <label>密码</label>
+        <input class="input" type="password" id="password" autocomplete="current-password" />
+      </div>
+      <button class="btn" id="loginBtn">登录</button>
+
+      <p style="text-align:center; color: var(--text-muted); font-size:12px; margin-top:18px;">
+        没有账号？请联系组长分配。组长入口：<a href="./setup.html">setup.html</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="./lib.js"></script>
+  <script>
+    const alertBox = document.getElementById('alert');
+    function showErr(msg, type = 'error') {
+      alertBox.innerHTML = msg ? `<div class="alert alert-${type}">${msg}</div>` : '';
+    }
+
+    // 已登录则直接进入
+    if (getSession()) location.href = './app.html';
+
+    document.getElementById('loginBtn').onclick = async () => {
+      showErr('');
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (!username || !password) return showErr('请输入账号和密码');
+      try {
+        const cfg = await loadSiteConfig();
+        const user = cfg.users.find((u) => u.username === username);
+        if (!user) throw new Error('账号或密码错误');
+        let bundle;
+        try {
+          const raw = await decryptWithPassword(password, user.salt, user.iv, user.encryptedToken);
+          bundle = JSON.parse(raw);
+        } catch {
+          throw new Error('账号或密码错误');
+        }
+        const { botPat, teamKey } = bundle;
+        if (!botPat || !teamKey) throw new Error('账号数据格式错误，请联系组长重设密码');
+        // 验证 PAT 有效
+        try { await ghApi(botPat, `/repos/${cfg.dataRepo}`); }
+        catch (e) { throw new Error('登录成功但仓库无法访问：' + e.message); }
+        setSession({
+          username: user.username,
+          displayName: user.displayName,
+          role: user.role || 'member',
+          botPat,
+          teamKey,
+          dataRepo: cfg.dataRepo,
+          siteVersion: cfg.version || 2,
+        });
+        location.href = './app.html';
+      } catch (e) {
+        showErr(e.message);
+      }
+    };
+
+    document.getElementById('password').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    });
+  </script>
+</body>
+</html>
